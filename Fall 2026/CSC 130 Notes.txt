@@ -1382,6 +1382,61 @@ Graphs - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
     Graphs are built with nodes, and each node has connections, 
         similar to trees or linked lists, but without limitation to their connections.
+    These connections are called edges, and can be thought of as distances between nodes, which can be thought of as locations.
+    The edges contain values that represent their distance between nodes, in this way.
+
+    Inside a program, a graph is represented by a 2D array, where the number of rows and columns are identical, 
+        equaling the total amount of nodes
+    We then understand that the indices of the 2D array represent the nodes:
+        0=A, 1=B, ...
+    We then store the distance between each node at their places, 
+        such that arr[A][B] would be the distance from A to B, if a connection exists
+    This is called an Adjacency Matrix
+    Finding the shortest path in a graph:
+        We can setup an array of pointers, as well, with strings that represent both nodes and a distance between them.
+            In this way, we can store a graph via its edges rather than its nodes. 
+            Example: a[] = "AB3","B1C","A1C"
+            Or we can use some other object class that represents the
+                'From' Node, 'To' Node, Distance, and 'Next' node
+
+        We can also make an array of booleans, that represent which nodes we have visited, 
+            similarly using the indices to represent the nodes again. 
+
+        For example, now, say we want to find the fastest route from a Node A to a Node Z. 
+            We would refer to the matrix, and begin to list our traveled edges in that array of pointers.
+            Begin (Stored in a Min Heap):
+                From A ; To A ; Distance 0;
+
+            Now, we flip the boolean in the boolean array and tell it that we have traveled to A.
+            And we store this journey in a Min Heap and a Stack, to catalogue our journey. 
+
+            Now, we travel to C, because it is '1' distance away from A, and B which is '3' distance away from A. 
+                We do it in this order because of the Min Heap, to find the shorter distance.
+                When we store these values, we consider how far we have traveled in total and store it as the key value.
+                    Then, when we want the new shortest path, it must be the top of the Min Heap, because of how Min Heaps store values.
+
+            We store each option in the Min Heap, and check to see if the node we would travel to has been visited.
+                If it has not been visited, we add it to the stack. 
+                The distance attribute of the object in the stack, when we place a new object in the stack,
+                    represents the total distance traveled. 
+                If we come to realize that the shortest path lies behind us, and was passed, we use the Min Heap
+                    to travel backwards, and take a new path, not counting the distance we traveled to the old path.
+
+            For each new option with this travel, we add it to the Min heap. 
+                Then we extract the top item from the Min Heap (Even if we just added it)
+                This is now the shortest path to this node, and we only pull since we know we have not visited this node yet.
+
+            We repeat this, examining the Min Heap for the shortest path forward to only unvisited nodes, until we find our destination.
+            When we find our destination, the traversal at the top of our stack has a distance attribute that is the total distance traveled.
+                As well, we can find our path by working backwards through the stack, eliminating any traversals that repeat an origin.
+                    That is, we remove entries that went somewhere and then came back, because we know they did not see a faster path.
+                        We can tell, because we know the distance from each destination node to the node we came from, and so we can 
+                            look for an entry in the stack that has a total distance traveled that is (distance now - distance to previous node)
+                            and has the previous node from our current position is our new position, and its previous node is our new previous.
+                    We are left with a series of journeys that represent the shortest path from our origin to our destination. 
+                        
+
+            Note that we do not necessarily visit every node.
 
     
 

@@ -11,3 +11,6 @@ Presentation Notes - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
         E-commerce Website
         Q: incremental tests, with one big push of testing at the end to test full use cases
 
+    Better U
+        AI Generated 
+
