@@ -1,5 +1,6 @@
 CSC 130 Notes
 Fall 2026
+Thomas Eastwood
 
 Infix vs. Postfix - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
@@ -1377,10 +1378,12 @@ Hashing - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - 
 
         These data structures help resolve collisions. 
 
+Graphs - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    Graphs are built with nodes, and each node has connections, 
+        similar to trees or linked lists, but without limitation to their connections.
+
     
-
-
-
 
 
 
