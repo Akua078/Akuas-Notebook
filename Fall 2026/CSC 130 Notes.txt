@@ -1437,6 +1437,25 @@ Graphs - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
                         
 
             Note that we do not necessarily visit every node.
+            To find the longest path, we simply switch our Min Heap for a Max Heap.
+
+            Simplified:
+            Edge Object: "From", "To", Distance
+            Visited Array: Stores which nodes we have visited
+            Stack: Stores the Visited nodes in our attempt to find the shortest path
+            Min Heap: Stores the current options for travel, including their:
+                Destinations, Origins, and total distance traveled to get to this point
+                
+            The top of the Min Heap is the current shortest path.
+            We initially store "From: A, To: A, Dist: 0" on the stack, to represent our beginning
+            Then, we add all options to the Min Heap, keeping the smallest path on top.
+                Remember that the distance stored is the total distance
+            Then, we check the top of the stack to see if we have already visited the node it proposes.
+                If we have visited it, throw that path out and try the next one, until we have a new node to visit.
+            Once we have a new node to visit, we add that path to the stack. 
+                (This might not be the fastest path in the end, but for now we think it is, and we may be correct.)
+            Then we repeat with the new node, until we find ourselves at the destination.
+
 
     
 
