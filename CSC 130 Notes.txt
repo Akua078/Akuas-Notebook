@@ -1,0 +1,1392 @@
+CSC 130 Notes
+Fall 2026
+Thomas Eastwood
+
+Infix vs. Postfix - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    Infix:      1-2 / (3*4)
+    Postfix:    3 4 *
+
+    Rules:
+    If we get an Operand, then write it down (add to queue for evaluation)
+    If operator
+        Stack is empty: push on stack 
+        Stack not empty:
+            If current operator is higher in precedence than what is on top of the stack then push it onto the stack
+            If current operator is lower in precedence 
+                than what is on the top of the stack, 
+                then pop and display what is on the stack. 
+                Repeat process with the hot potato operator to resolve it
+    If open parenthesis, then push on stack
+    if close parenthesis, pop and display everything up to the open parenthesis. Pop the open parenthesis. Do not display open parenthesis
+    if nothing else to process, pop and display everything
+
+    precedence: 
+    ^
+    */
+    +-
+    ()
+    =
+
+    Ex:     a+b*(c-d)
+    Answer: a b c d - * +
+
+    Ex:     f=a*c^b/p-q*g^(h-b)
+    Answer: facb^*p-^*-= (I think)
+
+    Ex:     (1+2)-(3+4) * 5
+    Answer: 1 2 + 3 4 + 5 * - 
+
+
+    1+2+3+4+5+6 = 21
+
+    1 2 3 4 5 6
+    6 5 4 3 2 1
+    =
+    7 7 7 7 7 7 = 7*6/2 = 21
+
+    n=7 : (n(n+1))/2 = 21
+
+    1+6=7 : 7/2 = 3.5*6 = 21
+
+    Many ways to accomplish one goal (1+2+3...6)
+
+
+
+
+Algorithm Analysis (Big O) - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+    Vocab 
+        Big O notation      . Standard notation for efficiency. Ex: O(n) ; O(n^2) ; O(log(n)) Worst Case Scenario
+        Big Omega           . Efficiency: Best Case Scenario
+        Big Theta           . The common denominator between Big O and Big Omega. Its not always meaningful
+        Worst Case          . The worst possible time an algorithm can finish given the best luck
+        Average Case        . The average time an algorithm takes to finish
+        Best Case           . The fastest possible time an algorithm can finish given the best luck
+        Upper Bound         . The higher boundary of a category
+        Lower Bound         . The lower boundary of a category
+        f(n)                .
+        g(n)                .
+        asymptotic curve    . 
+        monotonic curve     . Always increasing curve Ex:{O(n)}
+        tight bound         . bounds between categories that are not too wide (Big O = Big Omega)
+        loose bound         . bounds between categories that are too wide (Big O != Big Omega)
+
+    Big O Cheat Sheet:
+        for(int i ... i++)          : O(n)
+        for(int i... i+=k)          : O(k^n)
+        for(int i ... i**k)         : O(log (base k) n)
+        for(int i=1; i^2 < n; i++)  : O(sqrt(n))
+    O(1) < O(logn) < O(n) < O(nlogn) < O(n^2) < O(n^3) < O(2)
+
+    Hard Example
+
+    for(i=0;i<n;i++){
+        for(j=0;j<n;j++){}
+        k=n
+        while (k>1) { k = k/2 }
+    }
+
+    O(n^2)
+
+    O(g(n))
+    where g(n) is the upper bound, which should be multiplied by some constant c to ensure a function will not run beyond that upper bound in efficiency
+    f(n) = 3n + 2 <= c * g(n) : c=constant : We set c and n_0 to something to ensure the inequality remains true. 
+    Shortcut: c = (sum of all constants in f(n) including invisible 1s) is always valid. Then find n_0 to be a starting condition 
+    c * g(n) = Big Omega
+
+    This example is (OMEGA)(n)
+
+    Connected Loops
+    Ex:
+        for( i=1 ; i<=n; i++)
+            for( j=1; j<i^2; j++)   << contains i
+
+        the inner loop runs:
+        1^2 + 2^2 + 3^2 ... 
+        times.
+
+        which is 
+        [n(n+1)(2n+1)] / 6
+
+        but we only care about the highest term order (n^3)
+
+        So together, they run with n^3 efficiency, or O(n^3)
+    Ex:
+        for(int i = n, i>0; i--)
+            if(i%3)==0
+                break
+            else
+                x=x+n
+
+        notice the break;, which allows us to end the loop early. 
+        In this case, thanks to %3, we WILL break out in 3 iterations minimum, meaning we get O(1)
+
+    Ex:
+        If we find ourselves in a situation with an if statement with loops inside of it, 
+        where the efficiency of one side of the if is different than the other, we have an issue.
+
+        The worst case becomes the upper bound, and the lower becomes the best case, and our bound must remain loose.
+        No Big Theta for you. 
+
+
+    When two loops are independent and adjacent to (at the same level as) one another, we simply add their runtimes. 
+    When two loops are nested, we multiply.
+    When two nested loops are dependant on one another, we must deduce what their runtime would be at once, 
+    which depends on their relationship to one another.
+
+    Ex:
+        for (int i = 0; i<n; i++){
+            for(j=0; j<n; j++){~}
+            k=n;
+            while(k>=1){
+                k/=2;
+            }
+        } 
+
+        The outer for loop is simple, but its contents contain loops, and both are dependant on n.
+
+        The first loop is simply O(n) because j runs n times, and it is not dependant on the outer loop. 
+
+        The while loop is harder, because we go through it a number of times that changes non-linearly to i. 
+        We think:
+        when
+        i = 1 : k = n/2 : k = n/(2^1)
+        i = 2 : k = n/4 : k = n/(2^2)
+        i = 3 : k = n/8 : k = n/(2^3)
+        ...
+        so:
+        k = n/(2^i)
+        and we get O(N*(n+n))
+
+        for a total of O(n^2)
+
+    Note:
+    f(n) = 3n+2 <= C*g(n)
+        where C = the sum of all numbers in f(n) (5 in this example) which will always be valid for the <= condition
+
+    Then, Big O = O(n)
+    Big Omega = n (Omega)(N)
+    and Big Theta = (Theta)(N)
+
+    Big Theta only exists if Big O = Big Omega, which is called having a tight bound.
+
+Reversing Linked Lists  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    Singly Linked List
+        //Nodes
+        curr=head
+        next=null
+        prev=null
+
+        //Logic
+        while(curr!=null){
+            next=curr.next
+            curr.next=prev
+            prev=curr
+            curr=next
+        }
+
+        head=curr
+
+        //We step through using three pointers to act as guide through the original order, and reverse as we go through the list
+
+    Doubly Linked List
+        //Nodes
+        curr=head
+        temp=null
+
+        while(curr!=null){
+            temp=curr.next
+            curr.next=curr.prev
+            curr.prev=temp
+            
+            curr = curr.prev
+
+        }
+
+        //We run through the list and swap the next and prev pointers, and then continue in the old order by going backwards in the new order
+        //(curr = curr.prev), because we just swapped the next and prev
+
+
+
+
+Doubly Linked Lists  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    Ex:
+    node5 <> node9 <> node4
+
+    To remove from this list, we need to assign
+    target.next.prev = target.prev
+    target.prev.next = target.next
+
+    which will cut the target out of the loop.
+
+    BUT we need to make sure we are not removing the tail or the head, because their .next and .prev are null, respectively. 
+
+    Run an if/elif/else statement, which uses its two conditionals for the head and the tail.
+
+    IF HEAD : target.next.prev = null;
+    IF TAIL : target.prev.next = null;
+    ELSE:     usual deal.
+
+    If we don't know which node is the head or the tail, simply check to make sure the target's prev and next are both not null.
+    We can also condense into 
+
+    IF NOT HEAD: target.next.prev = target.prev
+    ELSE:           target.next.prev = null
+    IF NOT TAIL: target.prev.next = target.next
+    ELSE:           target.prev.next = null
+
+    Note: assigning to null just means assigning the node to be the head or tail, if syntax allows.
+
+
+Circular Linked Lists  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    Basically, a linked list which has its final entry point at the first entry (the head is the first entry, here)
+    it can be traversed similarly to the other linked list types, but with a do while, such that it executes at least once for the head node,
+        because our end condition is curr == head which WOULD terminate instantly
+
+
+Proof by Induction  - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    1+2+3+4+.....+n = (n^2+n)/2
+
+    Step 1:
+        Check for several instances (n=2 works, n=3 works, ...)
+
+    Step 2:
+        Make a general case
+        1+2+3+4+.....k = (k^2+k)/2
+        And assume this is true
+
+    Step 3:
+        Check k+1 for the general case
+        1+2+3+4+.....k+k+1 = ([k+1]^2+[k+1])/2
+        So we can prove both any k+1 works
+        1+2+3+4+.....k+k+1 = ([k+1]^2+[k+1])/2 = (k^2+2k+2)/2
+
+        But since
+        1+2+3+4+.....k = (k^2+k)/2
+        Then (because we assume step 2 is true)
+        [1+2+3+4+.....k] + k+1 = [(k^2+k)/2] + k+1
+        and we can do algebra and confirm that 
+        [(k^2+k)/2] + k+1 = (k^2+2k+2)/2
+        and therefore
+        (k^2+2k+2)/2 = [1+2+3+4+.....k]
+        Which means (because k is arbitrary, and could equal anything) that 
+        this is true for any k value, and our proof is true.
+
+
+
+        Example:
+        1^2 + 2^2 + 3^2 + ... + n^2 = [n(n+1)(2n+1)]/6
+
+        Step 1:
+            1: 1^2 = 1*(1+1)(2+1)/6
+               1=1
+               true
+            
+        Step 2:
+            1^2 + 2^2 + 3^2 + ... + k^2 = [k(k+1)(2k+1)]/6
+            And assume true
+
+        Step 3:
+            Right Hand Side
+            1^2 + 2^2 + 3^2 + ... + k^2 + (k+1)^2 = [(k+1)(k+2)(2(k+1)+1)]/6
+            1^2 + 2^2 + 3^2 + ... + k^2 + (k+1)^2 = [(k^2+3k+2)(2k+3)]/6
+            1^2 + 2^2 + 3^2 + ... + k^2 + (k+1)^2 = [2k^3+9k^2+13k+6]/6
+
+            Left Hand Side
+            [k(k+1)(2k+1)]/6 + (k+1)^2 = [2k^3+9k^2+13k+6]/6
+            [2k^3+9k^2+13k+6]/6  = [2k^3+9k^2+13k+6]/6
+            And the sides match, so we have proven our formula
+
+        Example (That will not work):
+        1+2+3+...+n = n*n << Wrong but lets pretend for the sake of argument that we don't know that
+
+        Step 1:
+            1: 1 = 1
+
+        Step 2:
+            1+2+3+...+k = k^2
+
+        Step 3:
+            1+2+3+...+k+k+1 = (k+1)^2
+
+            //The sides don't need individual solving for algebra this simple
+
+            k^2+k+1 = (k+1)^2
+            k^2+k+1 = k^2+2k+1
+
+            These do not match, so our formula was wrong
+
+    Proof by induction is used in algorithm efficiency for the purpose of analyzing terms in a Big O function.
+    That is to say, we use proof by induction to prove which term of an efficiency function is biggest, to use to represent
+    worst case efficiency. 
+
+    Essentially, we take proof by induction in three steps. We take our initial theory, and test it with one case.
+    If that case passes and is true, then we make a general case, using k in place of any arbitrary numbers.
+    We then assume that our general case is true.
+    Then, if we assume our general case is true, and k is arbitrary, then the general case must be true for a case
+    where the input is k+1. So we test to see if the general case is equal to itself when we can prove that the general case
+    is valid for any case where we input k+1. But then, if k is arbitrary, then we also know that the general case itself is
+    true, because there is no effective difference between k+1 and k. Meaning we no longer have to assume that the general case is
+    true and we have proven our theory correct. 
+
+    If we cannot make the k+1 case compare to the k case and become true, then our theory must not be true.
+
+    Ex:
+        for(int i = 0; i < n; i++){
+            for(int j = 1; j <= 2^i; j++){
+                ~
+            }
+        }
+
+        The inner loop runs:
+        i=0 ; 2^0 times
+        i=1 ; 2^1 times
+        i=2 ; 2^2 times
+        ...
+
+        so to run it takes a total of
+        2^0 + 2^1 + 2^2 + ... + 2^n
+
+        which equals
+
+        2^(n+1) - 1
+
+        now we can prove that
+
+        2^0 + 2^1 + 2^2 + ... + 2^n = 2^(n+1) - 1
+
+        Step 1: n = 0 checks out (1 = 1)
+
+        Step 2:
+        2^0 + 2^1 + 2^2 + ... + 2^k = 2^(k+1) - 1 : Assumed to be true
+
+        Step 3:
+        2^0 + 2^1 + 2^2 + ... + 2^k + 2^(k+1) = 2^(k+1+1) - 1
+        2^0 + 2^1 + 2^2 + ... + 2^k + 2^(k+1) = 2^(k+2) - 1
+        2^0 + 2^1 + 2^2 + ... + 2^k + 2^(k+1) = 2^(k+2) - 1         <Using Step 2, where we assume its true
+
+        2^(k+1) - 1 + 2^(k+1) = 2^(k+2) - 1
+        2^(k+2) - 1 = 2^(k+2) - 1
+
+        And we've proven that the k+1 case is true. BUT because k is arbitrary, we've also proven the k case is true. 
+
+        Because we have proven both k+1 and k, and k is some arbitrary number, we've proven the formula is true for any number. 
+
+    Ex:
+
+        2^n > n^3
+
+        (Step 1: Base Case)
+            2^10 > 10^3
+            1024 > 1000
+            True
+
+        (Step 2: General Case)
+            2^k > k^3
+            Assume True
+
+        (Step 3: k+1)
+            2^(k+1) > (k+1)^3
+            2^(k+1) > k^3 + 3k^2 + 3k + 1
+
+            We know that
+            if (a>b) and (b>c) then (a>b>c) and (a>c)
+
+            Therefore, we set
+                a: 2^(k+1)
+                c: k^3 + 3k^2 + 3k + 1
+
+            and try to find b.
+
+            We choose from step 2: 
+                b: k^3
+            because (k+1)^3 > k^3
+            and we can multiply by 2
+                2^(k+1) > 2k^3
+
+            Now we break down
+            b > c 
+            because we can see a > b
+
+
+
+Sorting Methods - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    Stable vs. Unstable
+
+        When we sort, we can describe each algorithm as either 'stable' or 'unstable'
+
+        A stable algorithm preserves the relative ordering of duplicate
+        elements. That is, if two equal elements appeared in a particular
+        order before sorting, they remain in that order after sorting.
+
+        Stability matters when the objects being sorted have multiple
+        attributes. If, for example, we sort objects with a name AND an int
+        value, we may want to preserve the initial ordering of objects that
+        have the same sorting key.
+
+        Further, we may want to sort the elements by both their names and
+        their values (for this example). Sorting based on another attribute
+        as a tie-breaker is called a secondary sort.
+
+    In-Place
+
+        An 'in-place' sorting algorithm is an algorithm that does not create a new array, but swaps the elements
+        of the array that was already passed.
+        As opposed to creating a new array and returning that
+
+    Bubble Sort (Stable)(In-Place)
+
+        All sorting methods require a swap method, which takes three lines of code
+
+        temp = A
+        A = B
+        B = temp
+
+        We can use two 'for' loops, one nested in the other. 
+        The outer loop handles which line the code is on, and the inner loop handles iterations within that line.
+        We make the inner loop's end condition dependant on the index of the outer loop, to make them dependant
+
+        Now imagine each swap is an operation within the inner loop, where the outer loop controls what 'pass' the code is on, 
+        and the inner loop swaps only two items, if one is greater.
+        Each pass, we stop considering the last item, because these swaps push the greatest item to the end of the list.
+            In this way, we redefine the 'end' of the list to what remains unsorted, and then only have to find the greatest, and push it to the 'end'
+        This first pass shoves the highest number to the end of the list, the second pass pushes the second highest to the second to last, and so on.
+        By the end, we have made one less pass than the number of items in the list/array/collection (whatever it is) and the list is sorted.
+
+        The outer loop controls the 'end' of the list, which is just when we stop comparing, because we know a previous pass pushed everything past
+        the limit of our current loop.
+        The inner loop is the thing that pushes via swaps, simply comparing the numbers it gets, and swapping them to put the greater one on the right.
+        In this way, whichever item is greatest keeps getting pushed, until it hits the limit set by the outer loop.
+        Then, the outer loop decrements, and our limit is one less, because the item we just pushed is greatest, and the rest remains unsorted.
+
+        Bubble sort is inefficient when the list begins sorted, because we must continue through both loops. 
+        This problem can be partially solved by a boolean flag. Imagine we place a boolean flag inside the swap function.
+        In the outer loop, we check that flag. If, then, the last pass through the array (or whatever data structure) we did not swap, then
+        we know the list must be sorted. Then we check that flag in the outer loop and break the loop, making the algorithm much faster for
+        inputs that are already sorted.
+
+            Mechanically, we can set the boolean flag to true at the beginning of the outer loop, then run the inner loop. 
+            The inner loop should make that flag false if it doe s a swap.
+            Then, after the inner loop, we check the flag. If its still true, we never swapped, and therefore the list is sorted. Break. 
+
+            You can even build the flag into the outer loop's condition, though you must declare the flag outside of the loop, then. 
+
+    Selection Sort (Generally Unstable)(In-Place)
+
+        Selection sort is very similar to Bubble Sort, with a few differences. 
+
+        Selection sort iterates through the array while holding an 'i' variable that holds the INDEX of the greatest value it finds.
+        At the end of its pass, it performs one swap, placing the largest item at the end. 
+        Just as in bubble sort, after each pass, we ignore the last items in the list, that we know are already sorted. 
+        This prevents too much unnecessary swapping, which is a small inefficiency in Bubble Sort. 
+
+        Selection Sort's method of sorting swaps a value in every pass. This means the boolean flag cannot be in the 
+        swap. We don't check the relationships between every index with every pass. We only sort one value at a time,
+        meaning we have to change our strategy. 
+        We can use a variable to count the number of times our number was largest this pass. If that count
+        is equal to the limit, we can determine that the list is sorted already. 
+
+    Insertion Sort (Stable)(In-Place)
+
+        Insertion sort starts on the second item for its first pass. 
+        Then, it takes that second item and compares it to everything to its left.
+        Then, the algorithm swaps it such that the item is in its rightful place. 
+
+        Then, we take the third item and compare to everything to its left, and swap to put it into its place.
+        In this way, we ensure, one by one, iterating through the list, that every item gets to its place. 
+        We skip the first item because there is nothing to its left.
+        (By 'to the left' I mean specifically: 'having a lesser index value than')
+
+        The inner loop iterates (decrementing its index) until it is either 
+        done swapping (the value to the left is correctly ordered) 
+        or
+        there is no value because we have reached index 0.
+        The inner loop's index starts on the value of the outer loop's index, but decrements instead. 
+
+        The outer loop simply keeps track of which pass we are on, incrementing.
+
+        The optimization here is stopping the inner loop when we sense that the item to its left is correctly ordered.
+        This stops the loop early because we know everything to its left is sorted.
+
+    Shell Sort (Unstable) (In Place)
+
+        Shell Sort is essentially a variation of insertion sort with an added component: a gap.
+
+        Shell Sort starts by choosing a gap, typically n / 2, where n is the number of items in the array.
+        Instead of comparing items that are directly adjacent, we compare values that are gap positions away from one another.
+
+        For example, in a list with 9 items, the initial gap would be 4. We would compare items that are 4 indices apart: 
+        (0 vs 4), (1 vs 5), (2 vs 6), etc.
+
+        After each pass, we reduce the gap, commonly by dividing it by 2, and pass through the entire array again.
+        In this way, we sort elements that are far apart first, 
+        allowing elements to move closer to their correct positions before 
+        eventually performing an insertion-sort-like pass with a gap of 1.
+
+        Shell Sort is generally unstable because 
+        elements with equal values can move past one another during the gapped comparisons.
+
+        Shell sort is an improvement on Insertion Sort (generally) because it allows its passes to do more than 
+        one component at a time. The items take much bigger leaps in the array, because we are moving things by
+        'gap' indices rather than one by one, and saved comparisons accordingly. 
+
+        Shell Sort requires three for loops, one do divide gap in half, one to iterate through the array,
+        and one for pushing individual items. 
+
+    Counting Sort (Stable) (Not In Place)
+
+        Counting Sort is best for arrays with a small range of values, especially when there are many duplicates.
+
+        To start, we make a count array whose size is the highest value in the original array + 1.
+        This gives us a range of indices in the new array where each index corresponds directly to 
+        a possible value in the original array.
+
+        Now, we fill the count array. 
+        We simply count how many times each value appears in the original array, 
+        and store that count at the index corresponding to that value.
+
+        Original:  [3, 1, 1, 4, 1, 2]
+
+        Index:      0 1 2 3 4
+        Count:     [0, 3, 1, 1, 1]
+
+        Next, we convert the count array into a cumulative count array. 
+        This tells us the ending position of each value in the final sorted array.
+
+        We do this by adding the previous count to the current count:
+
+        count[i] = count[i] + count[i - 1]
+
+        For example:
+
+        [0, 3, 1, 1, 1]
+            ↓
+        [0, 3, 4, 5, 6]
+
+        Then, we make a third array that is the same length as the original array. This is where the actual sorting happens.
+
+        We iterate through the original array, taking one item at a time.
+
+        We use the literal value of the item as an index in the cumulative count array. 
+        We then decrement that count by one and place the item into the final array 
+        at the index represented by the updated count.
+
+        This process is repeated for every item in the original array, producing the sorted array.
+
+        Count sort makes no comparisons, and so is a non-comparison sort
+
+    Radix Sort 
+
+        Radix sort uses an array of ten queues to sort via the different digits in the decimal numbers being sorted.  
+
+        Radix sort creates ten cubes. 
+        We represent this with an array of queues, in indices 0-9 (array length 9) to cover every digit.
+
+        Now in the array, we add every number that has a 0 in the ones place in the 0 queue, 1 in the 1 queue, and so on.
+        Essentially, we put all numbers ending in 0 in the 0th queue, then 1 in the 1st queue, and so on.
+
+        Then, we dequeue all our queues in order, back into the original array, emptying every queue one by one.
+        Effectively, we sort by the last digit, because we dequeue our array of queues in order.
+
+        Then we repeat for every digit (the tens place, then the hundreds, and so on.)
+        We use leading zeroes for numbers that do not reach every place. 
+
+        If we want the array sorted backwards, we can simply alter the last pass so it dequeues backwards (like a stack)
+
+        In the end, the array is sorted. 
+
+        Radix sort is also a non-comparison sort.
+        Radix sort does not work with negative numbers very well.
+        The zyBook calls this array of queues the 'buckets' 
+
+    Merge Sort (Recursive)
+
+        void mergesort(int low, int high){
+            if(low < high){
+                int middle = (high + low) / 2;
+                mergesort(low, middle);
+                mergesort(middle+1, high);
+                merge(low,middle,high);             <<merge the arrays back into one larger array in this order
+            }else{
+                //There is no base case: we just don't do anything.
+            }
+        }
+
+        The idea of Merge Sort and Quick Sort is to divide and conquer. We disassemble the array so we can compare
+        elements individually 
+
+        Ex:
+        [1,5,8,3,6,9,11]
+        ms(0,6);
+            middle = 3 so we divide the list in half> 
+            ms(0,3);
+            ms(4,6);
+            m(0,3,6);
+
+                ms(0,3);
+                    middle = 1
+                    ms(0,1);
+                        middle = 0
+                        ms(0,0)
+                            Base Case, branch end
+                        ms(1,1)
+                            Base Case, branch end
+                        m(0,0,1)
+                            merge puts the values it is given in the correct order, 
+                            returning 1,5
+                    ms(2,3);
+                        middle = 2
+                        ms(2,2)
+                        ms(3,3)
+                            both base case
+                        m(2,2,3)
+                            both are merged into the correct order,
+                            returning 3,8
+                    m(0,1,3);
+                        now, given the two arrays, merge places them in the correct order, returning
+                        [1,3,5,8]
+
+                ms(4,6)
+                    ...
+
+        Merge [m()] takes two arrays and merges them into one array. It does this by iterating through the arrays
+        and choosing which is higher, then adding it to a returned array, such that the elements are in order.
+
+        We split the array in merge sort so that every element is considered fairly, and their original order is
+        erased. This ensures the entire array is sorted. 
+        
+        Merge assumes that its arguments are already sorted, so it just has to lace them together in order.
+        We accomplish this in mergesort by disassembling the initial array until we have arrays of one element,
+        which are of course sorted.
+
+        After mergesort, we must assign our result to the original array, overriding the original array.
+        This is what the final merge does.
+
+        void merge(int low, int middle, int high){
+            int i = low;
+            int j = middle + 1;
+            int k = low;
+
+            //Copy both parts into the helper array (assuming we init a helper array)
+            for(int n = low; n <= high; n++){
+                helper[n] = numbers(n)
+            }
+
+
+            while(i <= middle && j <= high){
+                if(helper[i] < helper[j]){
+                    numbers[k] = helper [i]; //Where numbers[] is our array we are sorting
+                    i++;
+                }else{
+                    numbers[k] = helper[j];
+                    j++;
+                }
+                k++;
+            }
+        }
+
+        Both the helper array and numbers array are defined outside the scope of merge.
+        The helper array is the same length as numbers, and numbers is the array we are sorting.
+        Helper is simply holding values for us, to assist merge as seen above.
+        We define helper as a temp variable for sorting, as swapping requires, though no traditional
+        swap function is used.
+
+        Effectively, in Merge Sort, we split the array into many small arrays, until all small arrays are sorted.
+        We then merge the small arrays, using the fact that we know they are in order, to put their elements in order.
+        In this way, we sort without swapping.
+
+        The recursive calls hold each subarrays (the small arrays), and when they return, they merge them all.
+        When these subarrays are not the same size, we simply add the rest of the elements from the bigger array on the end,
+        because we know they are greater than every other element and in order. 
+
+
+    Quicksort (Tail Recursive)
+
+        Quicksort is similar to Merge Sort, but instead of choosing the midpoint to divide the array,
+        Quicksort chooses a pivot value. That pivot is immediately put in its correct place,
+        and the subarrays to its left and right are the new subarrays.
+        The list is still split into two lists, but now it may be uneven. 
+
+        This pivot is chosen with every recursive call, and we move elements to their correct side,
+        either larger or smaller than the pivot, 
+        and then, once each array is one element or smaller, the array is sorted. 
+        This is accomplished with another method called partition() which acts like merge() for merge sort,
+        an auxiliary function for sorting. 
+
+        There are two algorithms for the partition() function, Hoare's Algorithm and Lomuto.
+        They both use the same quicksort function.
+        Hoare's algorithm is more efficient.
+
+        //Hoare's
+        int partition(int a[], int first, int end){
+            int pivot = first, lower = first+1 , upper = end;
+            while(true){
+                while(lower<=upper && a[upper]>=a[pivot]){
+                    upper--;
+                }
+                while(lower<=upper && a[lower]<=a[pivot]){
+                    lower++;
+                }
+                if(lower>upper){
+                    break;
+                }
+                swap(a[lower],a[upper]);
+            }
+            swap(a[upper],a[pivot]);
+            return upper;
+        }
+
+        //Lomuto
+        int partition(int a[], int lo, int hi){
+            int pivot = hi;
+            int i = lo;
+            for(int j=lo; j<pivot; j++){
+                if(a[j] <= a[pivot]){
+                    swap(a[i], a[j])
+                    i++;
+                }
+            }
+            swap(a[i], a[pivot]);
+            return i;
+        }
+        
+        quicksort(int a[], int start, int end){
+            int pIndex;
+
+            if(start >=end){
+                return;
+            }
+
+            pIndex=partition(a,start,end);
+            quicksort(a,start,pIndex-1);
+            quicksort(a, pIndex+1, end);
+        }
+
+        Hoare's algorithm essentially points at a 'lower' value and an 'upper' value, 
+        at index 1 and a.length respectively, and a pivot at the first value.
+        Lower is incremented and Upper is decremented, swapping as they go to almost the array 
+        except for the pivot at the start.
+        Lower and Upper will swap when they detect that their own value is in the wrong half,
+        and because they come at one another from opposite sides, they meet where pivot should be, where upper should be the value of the pivot.
+        They go until they cross one another. 
+        When they do cross, upper will be where the pivot needs to be, so we swap them and return the pivot. 
+        This nearly sorted array has one key property. Everything to the left of the pivot is smaller than the pivot,
+        and everything to the right is bigger. (They are also nearly sorted but they don't have to be)
+
+        Lomuto's algorithm points to a hi and a lo value, and sorts similarly, placing values on either side of where the pivot will go,
+        before swapping the pivot into place.
+        i and j iterate through the array, moving items that are less than the pivot at the end of the list to the index behind i,
+        and letting j iterate through the whole array to do the checking.
+        Then, the final swap puts the pivot into its place. 
+
+        Quicksort's base case just refers to when the start and end of the indicated subarray is the same index,
+        meaning we have an array of one item, and it must be sorted, so we end the call and return to do the next sort.
+        When we return the index of the pivot, we tell the recursive calls where to begin the other partitions.
+        This process continues until all partitions are either one element long, which we know must be sorted.
+
+
+
+Recursion - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+    Recursion refers to a function that, within its own definition, calls itself. 
+
+    In a recursive function, there are two cases.
+        The base case is the case that ultimately ends the recursive function.
+        This ensures that the recursion does, eventually, end.
+
+        The general case is the case that calls itself, such as multiplying by a number for a factorial function,
+        or searching a subarray with binary search.
+
+        (The zyBook has some solid examples)
+
+        The base case may be missing (implied) if the function body is using an 'if' statement, where the base case
+        would be simply when the if statement does not pass. This would mean the function call inside the if statement is not
+        called and the recursion ends.
+
+    There are two kinds, tail end, and non tail.
+    This simply refers to whether or not any lines of code run after the base case runs.
+    A non-tail case is when operations still take place after the recursive function calls itself. 
+    The tail case describes a state where the function is done when the final function's base case ends the function directly.
+    In other words, a 'tail' recursive function finds its return value at its tail, 
+    while non-tail needs to continue after its last recursive call.
+    In this way, a tail recursive algorithm can be expressed as a loop, and vice versa.
+
+    Ex: (Converting a loop into a tail recursive function) (Print a Sequence)
+
+        for(int i=0; i<2; i++){
+            System.out.println(i)
+        }
+
+        Converts to:
+
+        func(int i, int max){
+            if(i<max){
+                println(i);
+                func(i+1,max);
+            }
+        }
+
+    Ex 2: (Converting a loop into a tail recursive function) (Adding Numbers) (Tail Recursive)
+
+        int sum = 0
+        for(int i=3; i>0; i--){
+            sum = sum+i;
+        }
+        println(sum)
+
+        Converts to:
+
+        int i = 3
+        int sum = 0
+        int func(int i, int sum){
+            if(i>0){
+                sum+=i;
+                return func(i-1,sum);
+            }
+            return sum;
+        }
+
+    Ex 3: (Summing numbers with recursion)
+
+        //Sum all numbers from 0 to X
+        sum(int x){
+            if(x==1){
+                return 1;
+            }
+            else{
+                return(x+sum(x-1))
+            }
+        }
+
+    Ex 4: (Find a max in an array)
+
+        array(a): [4,5,2]
+
+        int greatest = array[0];
+        for(int n : array){
+            if (n > greatest) { greatest = n;}
+        }
+        return greatest;
+
+        Converts to:
+
+        int max(a[0],i,a.length){
+            if(i < a.length){
+                if(a[i] > max){max = a[i];}
+                return max(max,i+1,a.length);
+            }else{
+                return max;
+            }
+        }
+
+    Ex 5: (Recursive Bubble Sort)
+
+        b(int limit, int index)[
+            if(limit > 0){
+                if(index < limit){
+                    swap(index,index+1)
+                }
+                b(limit,index+1)
+            }
+            b(limit-1,0)
+        ]
+
+    Ex 6: (Factorial Function)
+
+        factorial(int n){
+            if(n==0){
+                return 1;
+            }
+            else{
+                return (n * factorial(n-1));
+            }
+        }
+
+    Ex 7: 
+
+        fib(0) = 0
+        fib(1) = 1
+        fib(x) = fib(x-2) + fib(x-1)
+
+    Algorithm Efficiency in Recursive Functions
+
+        Memoization
+            Memoization is storing the results of a recursive algorithm in an array
+            so that we do not have to redo the recursive calls repeatedly
+
+        Tabulation 
+            Similarly, tabulation populates an array (?)
+
+        Both Memoization and Tabulation help with the efficiency of recursive algorithms
+
+        Ex:
+            int fact(n){
+                if(n=0){
+                    return 1;
+                }
+                else{
+                    return n*fact(n-1);
+                }
+            }
+
+            If T (time) = T(n)
+
+            n=0 : Executes 2 lines of code  T = 1   : O(1)
+            n>0 : 1 + T(n-1) Lines of code              : ()
+
+            From here, we can use a recurrence tree.
+            Normally represented in a tree diagram:
+            Ex: (T(3))   
+                T(3) = 1 + T(2)
+                T(2) = 1 + T(1)
+                T(1) = 1 + T(0)
+                T(0) = 1
+
+                Which gives a total of 4.
+            We can repeat this pattern, and realize that it takes n+1 lines of code to run, giving us O(n)
+
+            Or we can do a recurrence relation:
+                T(n) = T(n-1) + 1
+                T(n-1) = T(n-2) + 1
+                T(n-2) = T(n-3) + 1
+                ...
+
+                T(n-k+1) = T(n-k) + 1 such that n-k=0 (Base Case)
+                T(n-k+1) = 1
+
+                And therefore, we can substitute:
+                T(n) = T(n-2) + 1 + 1
+                T(n) = T(n-3) + 1 + 1 + 1
+                ...
+                T(n-k) = T(n-k) + 1 + 1 + 1.....
+                T(n-k) = k
+                T(n) = n
+                therefore
+            O(n) is our efficiency
+
+Binary Trees - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    - Binary Tree Basics
+        A Binary Tree is made of nodes and edges. 
+        In every tree, there is a root node, which has children but no node before it.
+        Each Node has 0, 1, or 2 children nodes, connected by edges. 
+            This is why it is called a binary tree, because each node has up to 2 children. 
+        These children exist on a level below this node, called their parent node.
+        A node's ancestors are nodes that are above it (parent, grandparent, etc.)
+        Its descendants are its children, and its children's children. 
+        The descendants of a tree can be represented as a subtree of the original, with this node as the root.
+
+    - Types of Nodes
+        An external node is a node that has no children, also called a leaf node.
+        An internal node is a node that has one or more children.
+        There should only ever be one path to a node. (If there is more than one path, the data structure is known as a graph, not a tree)
+            That is, a node has one parent and only one parent. 
+
+    - Properties of Nodes
+        A node's depth is how many edges are along the path to the node from the root. 
+            The root node has a depth of 0, its children a depth of 1, etc.
+        All nodes with the same depth compose a level of the tree
+
+
+    - Properties of Trees
+        Binary Trees can have some special properties, attributes they can be described by.
+            A full binary tree is a tree in which every node has either 2 or 0 children. Never 1. 
+            A complete binary tree is a tree in which every level of the tree, except possibly the last level, 
+                contain all possible nodes (no branch ends before reaching the last or second to last level)
+                and all nodes are as far to the left as possible
+            A perfect binary tree is a tree in which all internal nodes have two children, and all leaf nodes are on the same level.
+        A tree's height is the largest depth of all the nodes within the tree, 
+            that is, the node 'farthest' from the root by number of connections.
+            It is also the height of the root node.
+
+
+    - Binary Search Trees (BST)
+        We are most concerned with a Binary Search Tree (BST) which is used in binary searching.
+            A BST is a type of binary tree, which is a type of tree, which is a type of graph. 
+        Each node in a BST has a left and a right node (which can be null), similar to the next and prev fields of a doubly linked list. 
+        A BST operates under special rules, where each node's children are compared to their parent.
+            A Node's left child should be less than its own, and its right child should be greater.
+            In this way, we represent, essentially, the path of a binary search within the tree's structure.
+        To insert into a BST, we iterate either through a loop or using recursion. We are inserting some 'key' value
+            First, if the root is null, we assign root to the key value and then are done.
+            If not, we compare the key to the root (or whichever node), and check the appropriate side. Left if smaller, right if greater.
+            We look at the appropriate side. If the side does not exist (side==null) then we assign the node.side to the key value.
+            If the node already exists, we simply repeat, now looking at the side node and its children.
+            We repeat this until our key value lands somewhere. 
+
+    - Implementation
+        Typically, a root variable points to the root of a tree.
+        Similar to a linked list, we then reference the rest of the tree by accessing the children of root, and those children.
+        These children are implemented by attributes 'left' and 'right', which are both node pointers. 
+
+    - Insertion
+
+        Insertion follows the rules stated above for BST, iterating until the node finds its spot, akin to a binary search.
+
+        Example insertion function:
+        insert(node curr, int key){
+            if(curr==null){ curr = new node(key); } //Base case
+            else{
+                if(key < curr.value){ insert(curr.left, key); }
+                else{ insert(curr.right, key);}
+            }
+        }
+
+    - Deletion
+
+        Deleting a node has three cases, when the target node has no children, one child, and two children.
+        When a node has no children, simply assign its parent's pointer to null (or the root node if the target is the root)
+        When a node has one child, simply assign the parent's pointer to the child, and we know the rest of the tree is still sorted correctly. 
+
+        When a node is targeted to be deleted but it has two children, we must choose a node to take the target's place.
+            We have two options, the two closest nodes (in value) to the target node.
+            We find these two nodes by either going left, then right as far as possible (the closest in the left)
+            Or going right, and then as far left as possible (the closes on the right)
+
+            This ensures we have selected a value that is the closest to the middle (the target) of the subtree,
+            and is bigger than everything to the target's left, and smaller than everything on the target's right.
+
+            Since we know these things about the selected node, we can simply override the target's parent's pointer (to the target)
+            with a pointer to the selected node.
+
+            Example deletion function (with assisting min() function to find the minimum value in a subtree):
+            node del(node curr, int key){
+                if(curr==null){return null;}    //Target was not found
+                if(key < curr.key){             //curr is greater than key
+                    curr.left = del(curr.left,key);
+                }
+                else if(key > curr.key){        //curr is less than key
+                    curr.right = del(curr.right,key);
+                }else{                          //curr is key, target has been found
+                    //0 or 1 child
+                    if(curr.left == null || curr.right == null){
+                        if(curr.left == null){return curr.right;}
+                        else{return curr.left;}
+                    }else{
+                        int a = min(curr.right);            //Find our new value
+                        curr.key = a;                       //assign curr to be that new value
+                        curr.right = del(curr.right,a);     //now delete the old node by calling del() on the subtree we know it is in
+                    }
+                }
+                return curr;
+            }
+
+    - Traversal of Trees
+
+        Depth first traversal
+
+            Traversing means, essentially, visiting every value in a tree. 
+            This is difficult because a tree is not linear, like a list or array.
+            (Note: "Visit" means display, or operate upon, or whatever we are traversing the tree for.)
+            There are three main ways.
+
+            - [VLR]Pre-order
+                1. Visit the node
+                2. Traverse its left subtree
+                3. Traverse its right subtree
+
+            - [LVR]In-order
+                1. Traverse its left subtree
+                2. Visit the Node
+                3. Traverse its right subtree
+
+            - [LRV]Post-order 
+                1. Traverse its left subtree
+                2. Traverse its right subtree
+                3. Visit the Node
+
+            Notice that In-order prints the values literally in order, assuming the tree is a BST.
+            The three different methods simply change when within our operations we visit the value.
+            These are called Depth First Searches, because they prioritize the deeper leaf nodes
+
+        There are also Breadth First Traversals (or searches). These visit every node in a level before visiting everything below them, using queues.
+
+            Using two queues:
+                We have two queues, curr and next
+                We start by enqueueing the root into curr.
+                    Then, we display all of curr, and while we do we enqueue its children into next. 
+                    Then, once curr is empty, we move everything in next into curr.
+                    Then, we repeat the process for emptying curr, until each level is displayed. 
+                    We know each level is processed when both the curr queue and the next queue are empty, 
+                        because that means that nothing in the curr queue had any children, and such the leaf nodes have all been visited. 
+
+            Using one queue:
+                We have one queue, and two integers, curr and n. curr starts at 1, and n starts at 0
+                We start by enqueueing the root node.
+                    We then dequeue and display from the queue 'curr' times, decrementing curr until it hits 0, and we stop dequeuing.
+                    As we dequeue and display, we enqueue the children of each node. 
+                    Every time we enqueue a child, we increment n by 1.
+                    Every time we dequeue a node, we decrement curr by 1.
+                    We then repeat until both n and curr are 0 and the queue is empty.
+                        This means that all nodes are processed, and none had any children, 
+                        meaning the deepest leaf nodes have been visited, and the traversal is complete.
+
+            Essentially, we use a queue to hold every node to process, 
+            and other data structures to hold which nodes to visit next, specified by the children of the already traversed nodes.
+            We then repeat until the entire tree is displayed, and we can tell because either both queues will be empty, or both our integers are 0. 
+
+Expression Trees - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    We can use trees in a stack in order to make postfix and infix much easier to evaluate.
+
+    Imagine we have a stack of tree node objects, that is, the stack's object type is a tree node.
+
+    When we see an operand, push it on the stack, in its own tree node object (that tree node's data is that of the operand.).
+    When we see an operator, we pop the first two nodes on the stack, and keep their pointers ready.
+        We then make a new tree, who's root node holds the operator. 
+        Then, we assign the operator node's left and right child to the first and second items popped from the stack.
+        Then, we push this new tree, whose root node is the operator, onto the stack. And proceed.
+    
+    When the expression is finally done, we are left with one node in the stack, with is a tree with the entire expression in it. 
+
+    This is the expression tree. And it has some special properties.
+
+    If we visit the tree, as discussed above, we can display the nodes in several orders. 
+    If we traverse in LVR order, we can get our infix expression by simply printing when we visit a node
+        Note: We have to add parentheses around everything, printing an open parenthesis before the L and a closed one after the R. 
+
+    If we traverse in LRV, we get our postfix expression back (we don't need parentheses for this one)
+    
+    Ex: ab-cd*/
+        a > push        Stack: a,
+        b > push        Stack: a, b,
+        - > Operator    Stack: (a-b),
+        c > push        Stack: (a-b), c,
+        d > push        Stack: (a-b), c, d,
+        * > Operator    Stack: (a-b), (c*d),
+        / > Operator    Stack: ((a-b)/(c*d))
+        <Empty>         Done: ((a-b)/(c*d))
+
+    Expression trees can be evaluated in this way very quickly, where we evaluate instead of printing
+
+AVL Trees - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    (AVL stands for nothing but the last names of the creator of this algorithm.)
+
+    For a tree to be 'better' we want it to be full, complete, and perfect if possible. 
+    We can enforce this with rules on the insertion algorithm that ensure the tree is balanced. 
+
+    To do this, we have every node store its height and its balance*, which are both integers. 
+        To find height, we take the larger of the nodes children's heights and add one to it. 
+            (If we have a null value, we assume it's height is -1. Note that others may use 0 for null.)
+                (In the instance we are using a 0 instead of a -1, we want balance between 1 and -1, 
+                    rather than 2 and -2. There is no effective difference between these methods)
+            This means all leaf nodes have a height of zero, their parents have a height of one, etc. 
+        Balance is the height of the left child minus the height of the right child.         
+        We want balance to be 0, ideally, on every node. This will enforce the ideal properties of the tree.
+            * = We don't technically need the balance stored, because we can easily tell the balance from the node's children.
+            This means leaf nodes also have a balance of 0, though this can say nothing for their parents.
+
+            Finding height algorithm example (Similar to Post-Order Traversal)
+                h(node curr){
+                    if(curr==null){
+                        return -1;
+                    }else{
+                        int L = h(curr.left);
+                        int R = h(curr.right);
+                        if(L>R){return L+1}
+                        else{return R+1;}
+                    }
+                }
+
+    Now we take those values and use them in our insertion function, and perform rotation.
+        Rotation is an operation to balance a tree and improve the balance of all it's nodes. 
+        When the root node's balance is greater than 2 or less than -2, we need to ensure the balance is improved.
+            2 means we need to rotate right ; -2 means we need to rotate left
+
+        Using the algorithm above, we can give a tree node the attributes:
+            height = max(h(left),h(right)) + 1
+            balance = h(L)-h(R)
+
+        If a tree's balance is 0, but its branches are themselves unbalanced,
+            we call that Left (Internal) Imbalance or Right (Internal) Imbalance, depending on which side the Imbalance is. 
+            We simply view the node that begins he imbalanced branch and balance that, then balance the rest of the tree. 
+            This is called a double rotation.
+
+            When an unbalanced branch is on the right, but is itself imbalanced towards the left (leaning left)
+                it is considered Right Inside Imbalanced.
+            When an unbalanced branch is on the left, but is itself imbalanced towards the right (leaning right)
+                it is considered Left Inside Imbalanced.
+
+            When the nodes inside a tree have balances that are non-zero,
+                when their signs match (all positive or all negative) we know that branch needs a single rotation.
+
+            Otherwise a branch has internal imbalance, and we can simply balance its branches recursively until they are only single rotations
+
+    Single rotations are simple:
+        We start with the imbalanced node (the one with a balance greater than 2 or less than -2)
+            We move to its child, and move the grandchild (and all the grandchild's children)
+                either from the right to the left, or vice versa. 
+
+    Double Rotating involves moving he nodes around such that the tree regains its balance. 
+        The first node that has an imbalance greater than 2 (or less than negative 2)
+            swaps places with child, but its grandchildren remain children of its previous child, 
+            bringing the grandchildren to the same level as the parent
+
+    Rotation Implementation:
+
+        //Pass whatever node has a balance greater than 2 or less than -2
+        Node rotRight(Node x){
+            Node y = x.left;
+            Node z = y.right;
+
+            x.left = z;
+            y.right = x;
+
+            x.height = h(x);
+            y.height = h(y);
+
+            return y;
+
+        }
+
+        //Pass whatever node has a balance greater than 2 or less than -2
+        (This one might not be correct)
+        Node rotLeft(Node x){
+            Node y = x.right;
+            Node z = y.left;
+
+            x.right = z;
+            y.left = x;
+
+            x.height = h(x);
+            y.height = h(y);
+
+            return y;
+
+        }
+
+Heaps - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    Heaps are data structures represented by trees.
+        But, because of the properties of a heap, they are often implemented via an array backed tree. 
+    Elements in a heap are not perfectly ordered as in a binary tree.
+        Instead, it has its own pattern, described below.
+    There are two types of Heap; min-heap and max-heap.
+
+    Heaps have a 'shape' property and an 'order' property.
+        A heap has proper shape if it has been populated from top to bottom, left to right.
+            This is what we use arrays for, to better store the nodes in order. 
+        To maintain proper order:
+            In a min-heap, every parent must be smaller than its children.
+            In a max-heap, every parent must be bigger than its children.
+
+        All heaps should be complete trees.
+
+    When storing a heap in an array: we can make a choice:
+
+        Option 1: Start with index 0    
+            Children of a[i]    
+                Left=a[2i+1]
+                Right=a[2i+2]
+            Parent of a[i]=(i-1)/2
+        
+        Option 2: Start with index 1   
+            Children of a[i]    
+                Left=a[2i]
+                Right=a[2i+1]
+            Parent of a[i]=i/2
+
+        In this way, we can number the tree's nodes, from top to bottom, left to right,
+            and its nodes will follow these rules in the array.
+
+    Inserting (sift-up / reheat-up):
+
+        To insert a node, we simply add it to the end of the array.
+            To do this, we must keep track of the effective size of our array (how many values are being stored)
+        We then use the above rules to find the parent of the new node.
+        Then, from that parent, we determine which side the node goes on. 
+        Then, we compare their values, and ensure the bigger node is on top (or the smaller node if this is a min-heap)
+            If we swap, we should also compare with the new parent to ensure the new node doesn't need to swap up twice.
+
+        If this is followed, the tree will always follow their shape and order properties
+
+
+    Deleting (sift-down / reheat-down):
+
+        We always delete the root node, because it is the biggest (or the smallest)
+        To delete a node, we must of course delete it from the array.
+        Then, to ensure the tree still follows the order and shape properties, its largest child must replace it.
+        BUT, if we remove the left child, the tree is no longer complete. 
+            So, we place the last node in the array into whichever node was deleted. 
+                We know this node is smaller than both the children (or is one of the children)
+            Then, we swap the larger child into the place of the deleted node (or do nothing if both are smaller than the node)
+            Then we repeat this until there are no children of the current node. 
+
+Hashing - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    The goal of hashing is to attain an efficiency of O(1) when searching an array
+
+    Closed Hashing / Open Addressing vs. Open Hashing / Closed Addressing
+        For Closed Hashing, when we store our data, we actually store the literal data (key) in the array.
+            We are then, also, bound to the length of the array.
+
+        For Open Hashing, we store an array of pointers, that point to the data.
+
+    Closed Hashing
+        The load factor of the array is the percent of the array we are using,
+            and if we store more data than that, we resize the array preemptively. 
+            We always want an array's size to be a prime number, for our purposes. 
+                We want a number that is not divisible by anything except itself and one, specifically.
+
+        Then, imagine we store every key in an array at its own index (2 is at index 2, 3 at 3, etc.)
+            Then, we can access data and know if it is in the array instantly., with one search.
+            If they don't fit cleanly at their own indices, we can alter the numbers in some identical way, such that they fit,
+                for example, store 15 by subtracting 10, and so a[5] = 15
+                or use the modulus operator and some universal dividend, whatever fits the data. 
+
+            But then, if two keys belong to the same index, we have what is called a collision.
+                We perform a linear probe, incrementing by one until we find an empty slot. 
+                To accommodate this, we use a circular array.
+
+                Then, when searching, we simply use the key as the index, and then iterate until we find it,
+                    stopping when we find something that does not belong in the same index as the key we are searching for.
+                        (We also stop if we hit empty space (either 0 or null or what is being used as 'empty'))
+
+                As an alternative to linear probing, we can do quadratic probing.
+                    Instead of adding one to the key, we add i^2 to the key value, and then modulus that by the table size, and store the key there.
+
+        Then there is double hashing, where we use two hashing functions to minimize collisions. 
+            So, we store the keys at wherever the first hash function to store the keys, until there is a collision.
+                Then, we use the second hash function to store the colliding key, so there is no collision.
+                    We add, not 1 but whatever the result of our second hashing function is, to the index number, then store there.
+                        Then, if there is still a collision, we add the value again, then again, so we hit every value in the array. 
+            Then, we only have to search two indices for our value when searching.
+                We also avoid the clustering that tends to happen with single hashing.
+
+            So, then, we store the key X at: (This is one algorithm)
+                ((X%P1)+i*(P2-(X%P2))%P1)
+                where P1 is the table size (which is prime)
+                    P2 is a second prime number
+                    and i iterates, starting at 0, and then iterates by one every time there is a collision.
+
+            Another algorithm is the "mid-square", by squaring the key, taking the middle two numbers, then modding it by the table size. 
+
+            The goal of the algorithm we choose is to eliminate the pattern in the normal data, and ensure there is as little clustering as possible.
+
+    Open Hashing
+        Here, we can use numbers that are not prime for our table size.
+        Because, when we use our functions to assign an index, there are no collisions.
+        Instead, we make our array an array of linked lists, which contain every key stored at that index, in sorted order.
+            Or, we can use a tree instead of a linked list.
+
+        These data structures help resolve collisions. 
+
+Graphs - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    Graphs are built with nodes, and each node has connections, 
+        similar to trees or linked lists, but without limitation to their connections.
+
+    
+
+
+
+
+
+

@@ -1,0 +1,13 @@
+Presentation Notes - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    Day 1 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+    Health Data Tracking Application (Hogwarts IT Support)
+        Tracking fitness
+        SQLLite in C++
+        Only one actor 
+
+    Nexus Locker
+        E-commerce Website
+        Q: incremental tests, with one big push of testing at the end to test full use cases
+
