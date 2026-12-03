@@ -12,5 +12,8 @@ Presentation Notes - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
         Q: incremental tests, with one big push of testing at the end to test full use cases
 
     Better U
-        AI Generated 
+        AI Generated Images
+
+    Lexi-Search
+        SQLite (Server Hosted)
 

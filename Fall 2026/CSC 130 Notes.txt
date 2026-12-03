@@ -1395,12 +1395,13 @@ Graphs - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
     Finding the shortest path in a graph:
         We can setup an array of pointers, as well, with strings that represent both nodes and a distance between them.
             In this way, we can store a graph via its edges rather than its nodes. 
-            Example: a[] = "AB3","B1C","A1C"
+            Example: a[] = "A3B","B1C","A1C"
             Or we can use some other object class that represents the
                 'From' Node, 'To' Node, Distance, and 'Next' node
 
         We can also make an array of booleans, that represent which nodes we have visited, 
             similarly using the indices to represent the nodes again. 
+            This is called the 'Visited' array
 
         For example, now, say we want to find the fastest route from a Node A to a Node Z. 
             We would refer to the matrix, and begin to list our traveled edges in that array of pointers.
@@ -1456,6 +1457,51 @@ Graphs - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
                 (This might not be the fastest path in the end, but for now we think it is, and we may be correct.)
             Then we repeat with the new node, until we find ourselves at the destination.
 
+
+            Once we find our destination, we look at the top of the stack.
+            We look at the previous node visited, and subtract the distance from our current place to that node.
+            We then know, at our last step, we had traveled a total of that distance.
+            Then we pop from the stack until we have that distance, 
+                and the step with that distance is the same as our previous step.
+
+            Then, that is our new place, and we repeat until we find ourselves with a distance of 0 at the origin. 
+            And the nodes (in reverse) we traveled backwards, is the fastest path. 
+
+    Minimal Spanning Tree
+
+        Imagine we have a large amount of nodes that are not yet connected
+            and we want to use the smallest amount of edges possible to connect every node.
+            Or, rather, we can connect them all with pre-existing paths, that could become edges, for differing costs.
+                Then we may want to find the lowest cost to connect all nodes, by creating the edges.
+            This collection of paths is called the minimal spanning tree.
+
+            There are three methods to do this, but the one shown here is expected for the test and is best.
+
+            Option 2: Ignore:
+                We start at an arbitrary node, and consider every edge it connects to. 
+                Then we chose the smallest, and travel to the node it connects to.
+                Then we simply repeat, but do not consider traveling to already visited nodes. 
+                And, we continue to consider every possible path we could have taken from previous nodes when determining the smallest next path. 
+
+            Best Option:
+                Create a bunch of arrays.
+                First, the Map array, who's indices line up with the nodes. (Each index represents a node)
+                    We initialize Node 0 with a distance of 0 to itself. That is: Map[0] = 0
+                Second, a distance array, who stores the distance between each node.
+                    We initialize this array with large numbers, larger than any distance that actually exists.
+                    Except the first node, node 0, should be 0. 
+                Third, a visited array, tracking each visited node.
+                    All nodes are initialized to false, except 0, because that is where we are starting. 
+
+                For each node, then, starting with 0, we populate the distance array with the distance from our node to each destination node.
+                Then, we choose the smallest distance from the array to a node that has not yet been visited. 
+                Then we travel to that node, and repeat, until we have no nodes left. 
+                Also, when we mark a node as visited in the visited array, we stop updating its distance and map array indices, 
+                    to keep track of which edges we have taken, and from where.
+
+                Then, we have our map represented in the first two arrays when everything in the visited array is true. 
+
+                
 
     
 
